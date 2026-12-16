@@ -1,0 +1,548 @@
+# =====================================================================
+# decoracion.cwn — letras grandes, cajas, adornos y colores (Wini puro)
+# ---------------------------------------------------------------------
+#   importar "decoracion/decoracion" como d
+#
+#   # Letras grandes
+#   escribir(d.letras("HOLA"))                    # bloques █
+#   escribir(d.letras_ascii("HOLA"))              # ASCII con #
+#   escribir(d.letras_suaves("HOLA"))             # sombreado ▒
+#   escribir(d.letras_con("HOLA", "*"))           # con tu símbolo
+#   escribir(d.letras_color("HOLA", "cyan"))      # bloques de un color
+#   escribir(d.letras_color_con("HOLA", "#", "verde_brillante"))
+#   escribir(d.letras_arcoiris("HOLA"))           # cada letra de otro color
+#
+#   # Cajas (estilos: "redonda", "doble", "ascii", "bloque", "gruesa")
+#   escribir(d.caja("Hola\nqué tal"))             # redondeada ╭─╮
+#   escribir(d.caja_doble("Aviso"))               # doble ╔═╗
+#   escribir(d.caja_ascii("simple"))              # ASCII +--+
+#   escribir(d.caja_bloque("bloque"))             # ▛▀▜ ▌ ▙▄▟
+#   escribir(d.caja_gruesa("gruesa"))             # ┏━┓ ┃ ┗━┛
+#   escribir(d.caja_estilo("Aviso", "gruesa"))    # elige por nombre
+#   escribir(d.caja_color("Aviso", "amarillo"))   # redonda de color
+#
+#   # Adornos
+#   escribir(d.etiqueta("nuevo"))                 # ▐ nuevo ▌
+#   escribir(d.titulo("Resultados"))              # ═╡ Resultados ╞═
+#   escribir(d.banner("Wini"))                    # letras en caja doble
+#   escribir(d.banner_estilo("Wini", "ascii"))    # letras en otra caja
+#   escribir(d.banner_color("Wini", "magenta"))   # banner de color
+#   escribir(d.panel("Aviso", "hola\nqué tal"))   # caja con título
+#   escribir(d.separador(30))                     # ──────────────
+#   escribir(d.centrar("hola", 20))               # centra en 20 columnas
+#
+#   # Colores
+#   escribir(d.colorear("texto", "verde"))
+#   d.colores_disponibles()                       # lista de nombres
+#   escribir(d.ayuda())                           # resumen completo
+#
+# Colores aceptados (sin distinguir mayúsculas):
+#   negro rojo verde amarillo azul magenta morado violeta
+#   cyan celeste turquesa blanco gris naranja rosa negrita
+#   rojo_brillante verde_brillante amarillo_brillante
+#   azul_brillante magenta_brillante cyan_brillante
+# Un nombre desconocido o "ninguno" deja el texto sin color.
+#
+# Las letras entienden A-Z, 0-9, espacio y algunos signos (! ? . , : - + _ / *).
+# Aceptan minúsculas y tildes: "canción" se dibuja como CANCION.
+# El símbolo de letras_con debe ocupar una sola columna (█ ▓ ▒ ░ # * ...).
+# =====================================================================
+
+importar "libstd/texto" como t
+importar "color/color" como c
+
+# Pasa un carácter a la forma que entiende la fuente (mayúscula sin tilde).
+privado cadena normalizar(cadena_entrada: cadena):
+    cadena c0 = cadena_entrada
+    si c0 == "Á" o c0 == "À" o c0 == "Ä":
+        retornar "A"
+    si c0 == "É" o c0 == "È" o c0 == "Ë":
+        retornar "E"
+    si c0 == "Í" o c0 == "Ì" o c0 == "Ï":
+        retornar "I"
+    si c0 == "Ó" o c0 == "Ò" o c0 == "Ö":
+        retornar "O"
+    si c0 == "Ú" o c0 == "Ù" o c0 == "Ü":
+        retornar "U"
+    si c0 == "Ñ":
+        retornar "N"
+    si c0 == "Ç":
+        retornar "C"
+    si c0 == "¡":
+        retornar "!"
+    si c0 == "¿":
+        retornar "?"
+    retornar c0
+
+# Filas (5) del glifo de un carácter; '#' es celda llena y '.' es vacía.
+privado lista<cadena> glifo(cadena_entrada: cadena):
+    cadena g = cadena_entrada
+    si g == "A":
+        retornar t.partir("..#../#...#/#####/#...#/#...#", "/")
+    si g == "B":
+        retornar t.partir("####./#...#/####./#...#/####.", "/")
+    si g == "C":
+        retornar t.partir(".####/#..../#..../#..../.####", "/")
+    si g == "D":
+        retornar t.partir("####./#...#/#...#/#...#/####.", "/")
+    si g == "E":
+        retornar t.partir("#####/#..../####./#..../#####", "/")
+    si g == "F":
+        retornar t.partir("#####/#..../####./#..../#....", "/")
+    si g == "G":
+        retornar t.partir(".####/#..../#.###/#...#/.####", "/")
+    si g == "H":
+        retornar t.partir("#...#/#...#/#####/#...#/#...#", "/")
+    si g == "I":
+        retornar t.partir("#####/..#../..#../..#../#####", "/")
+    si g == "J":
+        retornar t.partir("..###/...#./...#./#..#./.##..", "/")
+    si g == "K":
+        retornar t.partir("#...#/#..#./###../#..#./#...#", "/")
+    si g == "L":
+        retornar t.partir("#..../#..../#..../#..../#####", "/")
+    si g == "M":
+        retornar t.partir("#...#/##.##/#.#.#/#...#/#...#", "/")
+    si g == "N":
+        retornar t.partir("#...#/##..#/#.#.#/#..##/#...#", "/")
+    si g == "O":
+        retornar t.partir(".###./#...#/#...#/#...#/.###.", "/")
+    si g == "P":
+        retornar t.partir("####./#...#/####./#..../#....", "/")
+    si g == "Q":
+        retornar t.partir(".###./#...#/#.#.#/#..#./.##.#", "/")
+    si g == "R":
+        retornar t.partir("####./#...#/####./#..#./#...#", "/")
+    si g == "S":
+        retornar t.partir(".####/#..../.###./....#/####.", "/")
+    si g == "T":
+        retornar t.partir("#####/..#../..#../..#../..#..", "/")
+    si g == "U":
+        retornar t.partir("#...#/#...#/#...#/#...#/.###.", "/")
+    si g == "V":
+        retornar t.partir("#...#/#...#/#...#/.#.#./..#..", "/")
+    si g == "W":
+        retornar t.partir("#...#/#...#/#.#.#/##.##/#...#", "/")
+    si g == "X":
+        retornar t.partir("#...#/.#.#./..#../.#.#./#...#", "/")
+    si g == "Y":
+        retornar t.partir("#...#/.#.#./..#../..#../..#..", "/")
+    si g == "Z":
+        retornar t.partir("#####/...#./..#../.#.../#####", "/")
+    si g == "0":
+        retornar t.partir(".###./#...#/#.#.#/#...#/.###.", "/")
+    si g == "1":
+        retornar t.partir("..#../.##../..#../..#../.###.", "/")
+    si g == "2":
+        retornar t.partir(".###./#...#/..#../.#.../#####", "/")
+    si g == "3":
+        retornar t.partir("####./....#/.###./....#/####.", "/")
+    si g == "4":
+        retornar t.partir("#..#./#..#./#####/...#./...#.", "/")
+    si g == "5":
+        retornar t.partir("#####/#..../####./....#/####.", "/")
+    si g == "6":
+        retornar t.partir(".###./#..../####./#...#/.###.", "/")
+    si g == "7":
+        retornar t.partir("#####/...#./..#../.#.../.#...", "/")
+    si g == "8":
+        retornar t.partir(".###./#...#/.###./#...#/.###.", "/")
+    si g == "9":
+        retornar t.partir(".###./#...#/.####/....#/.###.", "/")
+    si g == " ":
+        retornar t.partir("...../...../...../...../.....", "/")
+    si g == "!":
+        retornar t.partir("..#../..#../..#../...../..#..", "/")
+    si g == "?":
+        retornar t.partir(".###./#...#/..#../...../..#..", "/")
+    si g == ".":
+        retornar t.partir("...../...../...../...../..#..", "/")
+    si g == ",":
+        retornar t.partir("...../...../...../..#../.#...", "/")
+    si g == ":":
+        retornar t.partir("...../..#../...../..#../.....", "/")
+    si g == "-":
+        retornar t.partir("...../...../#####/...../.....", "/")
+    si g == "+":
+        retornar t.partir("...../..#../#####/..#../.....", "/")
+    si g == "_":
+        retornar t.partir("...../...../...../...../#####", "/")
+    si g == "/":
+        retornar t.partir("....#/...#./..#../.#.../#....", "/")
+    si g == "*":
+        retornar t.partir("...../#.#.#/.###./#.#.#/.....", "/")
+    si g == "#":
+        retornar t.partir(".#.#./#####/.#.#./#####/.#.#.", "/")
+    si g == "%":
+        retornar t.partir("##..#/##.#./..#../.#.##/#..##", "/")
+    si g == "&":
+        retornar t.partir(".##../#..#./.##../#.#.#/.##.#", "/")
+    si g == "=":
+        retornar t.partir("...../#####/...../#####/.....", "/")
+    si g == "(":
+        retornar t.partir("..##./.#.../.#.../.#.../..##.", "/")
+    si g == ")":
+        retornar t.partir(".##../...#./...#./...#./.##..", "/")
+    # Carácter desconocido: se dibuja como '?'.
+    retornar t.partir(".###./#...#/..#../...../..#..", "/")
+
+# Convierte una fila de '#' y '.' en símbolos y espacios.
+privado cadena pintar_fila(patron: cadena, simbolo: cadena):
+    cadena r = ""
+    para ch en patron:
+        si ch == "#":
+            r = r + simbolo
+        demas:
+            r = r + " "
+    retornar r
+
+# Toma el primer carácter del símbolo; si está vacío usa bloque lleno.
+privado cadena simbolo_valido(simbolo: cadena):
+    si t.caracteres(simbolo) > 0:
+        retornar t.subcadena_caracteres(simbolo, 0, 1)
+    retornar "█"
+
+# Letras grandes de 5 filas usando el símbolo dado (una sola columna).
+cadena letras_con(texto: cadena, simbolo: cadena):
+    cadena s = simbolo_valido(simbolo)
+    cadena mayus = t.mayusculas(texto)
+    entero n = t.caracteres(mayus)
+    si n == 0:
+        retornar ""
+    cadena f0 = ""
+    cadena f1 = ""
+    cadena f2 = ""
+    cadena f3 = ""
+    cadena f4 = ""
+    entero i = 0
+    mientras i < n:
+        cadena ch = normalizar(t.subcadena_caracteres(mayus, i, i + 1))
+        lista<cadena> g = glifo(ch)
+        si i > 0:
+            f0 = f0 + " "
+            f1 = f1 + " "
+            f2 = f2 + " "
+            f3 = f3 + " "
+            f4 = f4 + " "
+        f0 = f0 + pintar_fila(g[0], s)
+        f1 = f1 + pintar_fila(g[1], s)
+        f2 = f2 + pintar_fila(g[2], s)
+        f3 = f3 + pintar_fila(g[3], s)
+        f4 = f4 + pintar_fila(g[4], s)
+        i = i + 1
+    retornar f0 + "\n" + f1 + "\n" + f2 + "\n" + f3 + "\n" + f4
+
+# Letras grandes con bloques llenos (█).
+cadena letras(texto: cadena):
+    retornar letras_con(texto, "█")
+
+# Letras grandes en ASCII puro (#).
+cadena letras_ascii(texto: cadena):
+    retornar letras_con(texto, "#")
+
+# Letras grandes con sombreado suave (▒).
+cadena letras_suaves(texto: cadena):
+    retornar letras_con(texto, "▒")
+
+# ---------------------------------------------------------------------
+# Colores
+# ---------------------------------------------------------------------
+
+# Código ANSI para un nombre de color; "" si el nombre no existe o es
+# "ninguno". Acepta mayúsculas, espacios y guiones ("Rojo Brillante").
+cadena codigo_color(nombre: cadena):
+    cadena n = t.minusculas(t.recortar(nombre))
+    n = t.reemplaza(n, " ", "_")
+    n = t.reemplaza(n, "-", "_")
+    si n == "negro":
+        retornar c.negro()
+    si n == "rojo":
+        retornar c.rojo()
+    si n == "verde":
+        retornar c.verde()
+    si n == "amarillo":
+        retornar c.amarillo()
+    si n == "azul":
+        retornar c.azul()
+    si n == "magenta" o n == "morado" o n == "violeta":
+        retornar c.magenta()
+    si n == "cyan" o n == "celeste" o n == "turquesa":
+        retornar c.cyan()
+    si n == "blanco":
+        retornar c.blanco()
+    si n == "gris":
+        retornar c.tenue()
+    si n == "naranja":
+        retornar c.amarillo_brillante()
+    si n == "rosa":
+        retornar c.magenta_brillante()
+    si n == "rojo_brillante":
+        retornar c.rojo_brillante()
+    si n == "verde_brillante":
+        retornar c.verde_brillante()
+    si n == "amarillo_brillante":
+        retornar c.amarillo_brillante()
+    si n == "azul_brillante":
+        retornar c.azul_brillante()
+    si n == "magenta_brillante" o n == "morado_brillante":
+        retornar c.magenta_brillante()
+    si n == "cyan_brillante" o n == "celeste_brillante":
+        retornar c.cyan_brillante()
+    si n == "negrita":
+        retornar c.negrita()
+    retornar ""
+
+# Lista de nombres de color que entiende el módulo.
+lista<cadena> colores_disponibles():
+    retornar ["negro", "rojo", "verde", "amarillo", "azul", "magenta",
+              "cyan", "blanco", "gris", "naranja", "rosa", "negrita",
+              "rojo_brillante", "verde_brillante", "amarillo_brillante",
+              "azul_brillante", "magenta_brillante", "cyan_brillante"]
+
+# Pinta un texto con el color indicado y lo cierra con reset.
+cadena colorear(texto: cadena, nombre: cadena):
+    cadena cod = codigo_color(nombre)
+    si cod == "":
+        retornar texto
+    retornar cod + texto + c.reset()
+
+# Letras grandes con el símbolo dado y un color.
+cadena letras_color_con(texto: cadena, simbolo: cadena, nombre: cadena):
+    cadena grande = letras_con(texto, simbolo)
+    si grande == "":
+        retornar ""
+    cadena cod = codigo_color(nombre)
+    si cod == "":
+        retornar grande
+    retornar cod + grande + c.reset()
+
+# Letras grandes con bloques (█) y un color.
+cadena letras_color(texto: cadena, nombre: cadena):
+    retornar letras_color_con(texto, "█", nombre)
+
+# Paleta por defecto para las letras arcoíris.
+privado lista<cadena> paleta_arcoiris():
+    retornar [c.rojo(), c.amarillo(), c.verde(), c.cyan(), c.azul(), c.magenta()]
+
+# Letras grandes donde cada letra toma el siguiente color de la lista.
+cadena letras_arcoiris_con(texto: cadena, simbolo: cadena, colores: lista<cadena>):
+    cadena s = simbolo_valido(simbolo)
+    cadena mayus = t.mayusculas(texto)
+    entero n = t.caracteres(mayus)
+    si n == 0:
+        retornar ""
+    entero total = longitud(colores)
+    cadena f0 = ""
+    cadena f1 = ""
+    cadena f2 = ""
+    cadena f3 = ""
+    cadena f4 = ""
+    entero i = 0
+    mientras i < n:
+        cadena ch = normalizar(t.subcadena_caracteres(mayus, i, i + 1))
+        lista<cadena> g = glifo(ch)
+        cadena ini = ""
+        cadena fin = ""
+        si total > 0:
+            ini = colores[i % total]
+            si ini != "":
+                fin = c.reset()
+        si i > 0:
+            f0 = f0 + " "
+            f1 = f1 + " "
+            f2 = f2 + " "
+            f3 = f3 + " "
+            f4 = f4 + " "
+        f0 = f0 + ini + pintar_fila(g[0], s) + fin
+        f1 = f1 + ini + pintar_fila(g[1], s) + fin
+        f2 = f2 + ini + pintar_fila(g[2], s) + fin
+        f3 = f3 + ini + pintar_fila(g[3], s) + fin
+        f4 = f4 + ini + pintar_fila(g[4], s) + fin
+        i = i + 1
+    retornar f0 + "\n" + f1 + "\n" + f2 + "\n" + f3 + "\n" + f4
+
+# Letras grandes arcoíris con bloques (█).
+cadena letras_arcoiris(texto: cadena):
+    retornar letras_arcoiris_con(texto, "█", paleta_arcoiris())
+
+# ---------------------------------------------------------------------
+# Cajas
+# ---------------------------------------------------------------------
+
+# Arma una caja alrededor de un texto (puede tener varias líneas).
+privado cadena caja_con(texto: cadena, sup_izq: cadena, sup_der: cadena, inf_izq: cadena, inf_der: cadena, horizontal: cadena, horizontal_inf: cadena, vertical: cadena):
+    lista<cadena> ls = t.lineas(texto)
+    si longitud(ls) == 0:
+        ls = [""]
+    entero ancho = 0
+    para linea en ls:
+        entero largo = t.caracteres(linea)
+        si largo > ancho:
+            ancho = largo
+    cadena r = sup_izq + t.repetir(horizontal, ancho + 2) + sup_der
+    para linea en ls:
+        cadena relleno = t.repetir(" ", ancho - t.caracteres(linea))
+        r = r + "\n" + vertical + " " + linea + relleno + " " + vertical
+    r = r + "\n" + inf_izq + t.repetir(horizontal_inf, ancho + 2) + inf_der
+    retornar r
+
+# Caja redondeada ╭─╮.
+cadena caja(texto: cadena):
+    retornar caja_con(texto, "╭", "╮", "╰", "╯", "─", "─", "│")
+
+# Caja de doble línea ╔═╗.
+cadena caja_doble(texto: cadena):
+    retornar caja_con(texto, "╔", "╗", "╚", "╝", "═", "═", "║")
+
+# Caja ASCII pura (+--+).
+cadena caja_ascii(texto: cadena):
+    retornar caja_con(texto, "+", "+", "+", "+", "-", "-", "|")
+
+# Caja de bloque (▛▀▜ ▌ ▙▄▟).
+cadena caja_bloque(texto: cadena):
+    retornar caja_con(texto, "▛", "▜", "▙", "▟", "▀", "▄", "▌")
+
+# Caja gruesa (┏━┓ ┃ ┗━┛).
+cadena caja_gruesa(texto: cadena):
+    retornar caja_con(texto, "┏", "┓", "┗", "┛", "━", "━", "┃")
+
+# Caja con estilo por nombre: "redonda" (por defecto), "doble",
+# "ascii", "bloque" o "gruesa". Un nombre desconocido usa "redonda".
+cadena caja_estilo(texto: cadena, estilo: cadena):
+    cadena e = t.minusculas(t.recortar(estilo))
+    si e == "doble":
+        retornar caja_doble(texto)
+    si e == "ascii":
+        retornar caja_ascii(texto)
+    si e == "bloque":
+        retornar caja_bloque(texto)
+    si e == "gruesa":
+        retornar caja_gruesa(texto)
+    retornar caja(texto)
+
+# Caja redondeada pintada con un color.
+cadena caja_color(texto: cadena, nombre: cadena):
+    retornar colorear(caja(texto), nombre)
+
+# Etiqueta con bloques laterales: "▐ texto ▌".
+cadena etiqueta(texto: cadena):
+    retornar "▐ " + texto + " ▌"
+
+# Título con adornos: "═╡ texto ╞═".
+cadena titulo(texto: cadena):
+    retornar "═╡ " + texto + " ╞═"
+
+# Letras grandes enmarcadas en una caja del estilo indicado.
+cadena banner_estilo(texto: cadena, estilo: cadena):
+    cadena grande = letras(texto)
+    si t.caracteres(grande) == 0:
+        retornar ""
+    retornar caja_estilo(grande, estilo)
+
+# Letras grandes enmarcadas en una caja doble.
+cadena banner(texto: cadena):
+    retornar banner_estilo(texto, "doble")
+
+# Banner de color (letras grandes en caja doble).
+cadena banner_color(texto: cadena, nombre: cadena):
+    retornar colorear(banner(texto), nombre)
+
+# Caja doble con un título incrustado en el borde superior.
+cadena panel(titulo_panel: cadena, texto: cadena):
+    lista<cadena> ls = t.lineas(texto)
+    si longitud(ls) == 0:
+        ls = [""]
+    entero ancho = 0
+    para linea en ls:
+        entero largo = t.caracteres(linea)
+        si largo > ancho:
+            ancho = largo
+    entero interior = ancho + 2
+    entero largo_titulo = t.caracteres(titulo_panel)
+    si largo_titulo + 3 > interior:
+        interior = largo_titulo + 3
+    entero resto = interior - largo_titulo - 3
+    cadena r = "╔═ " + titulo_panel + " " + t.repetir("═", resto) + "╗"
+    para linea en ls:
+        cadena relleno = t.repetir(" ", interior - 2 - t.caracteres(linea))
+        r = r + "\n║ " + linea + relleno + " ║"
+    r = r + "\n╚" + t.repetir("═", interior) + "╝"
+    retornar r
+
+# ---------------------------------------------------------------------
+# Utilidades de texto
+# ---------------------------------------------------------------------
+
+# Centra cada línea de un texto en 'ancho' columnas (rellena con espacios).
+cadena centrar(texto: cadena, ancho: entero):
+    lista<cadena> ls = t.lineas(texto)
+    si longitud(ls) == 0:
+        retornar ""
+    lista<cadena> out = []
+    para linea en ls:
+        entero largo = t.caracteres(linea)
+        entero falta = ancho - largo
+        si falta <= 0:
+            out = agregar(out, linea)
+        demas:
+            entero izq = falta / 2
+            entero der = falta - izq
+            out = agregar(out, t.repetir(" ", izq) + linea + t.repetir(" ", der))
+    retornar t.unir(out, "\n")
+
+# Línea horizontal fina ─────.
+cadena separador(ancho: entero):
+    si ancho <= 0:
+        retornar ""
+    retornar t.repetir("─", ancho)
+
+# Línea horizontal doble ═════.
+cadena separador_doble(ancho: entero):
+    si ancho <= 0:
+        retornar ""
+    retornar t.repetir("═", ancho)
+
+# Línea horizontal ASCII -----.
+cadena separador_ascii(ancho: entero):
+    si ancho <= 0:
+        retornar ""
+    retornar t.repetir("-", ancho)
+
+# Resumen de uso del módulo (útil para mostrar en pantalla o en --ayuda).
+cadena ayuda():
+    cadena r = "decoracion — letras grandes, cajas, adornos y colores\n"
+    r = r + "\nLetras grandes:\n"
+    r = r + "  letras(texto)                 bloques █\n"
+    r = r + "  letras_ascii(texto)           ASCII con #\n"
+    r = r + "  letras_suaves(texto)          sombreado ▒\n"
+    r = r + "  letras_con(texto, simbolo)    con tu símbolo\n"
+    r = r + "  letras_color(texto, color)    bloques de color\n"
+    r = r + "  letras_arcoiris(texto)        cada letra de otro color\n"
+    r = r + "\nCajas:\n"
+    r = r + "  caja(texto)                   redondeada\n"
+    r = r + "  caja_doble(texto)             doble línea\n"
+    r = r + "  caja_ascii(texto)             ASCII pura\n"
+    r = r + "  caja_bloque(texto)            bloque ▛▀▜\n"
+    r = r + "  caja_gruesa(texto)            gruesa ┏━┓\n"
+    r = r + "  caja_estilo(texto, estilo)    elige por nombre\n"
+    r = r + "  caja_color(texto, color)      redondeada de color\n"
+    r = r + "  panel(titulo, texto)          caja con título\n"
+    r = r + "\nAdornos:\n"
+    r = r + "  etiqueta(texto)               ▐ texto ▌\n"
+    r = r + "  titulo(texto)                 ═╡ texto ╞═\n"
+    r = r + "  banner(texto)                 letras en caja doble\n"
+    r = r + "  banner_estilo(texto, estilo)  letras en otra caja\n"
+    r = r + "  banner_color(texto, color)    banner de color\n"
+    r = r + "  separador(ancho)              línea ─────\n"
+    r = r + "  centrar(texto, ancho)         centra en columnas\n"
+    r = r + "\nColores:\n"
+    r = r + "  colorear(texto, color)        pinta un texto\n"
+    r = r + "  colores_disponibles()         lista de nombres\n"
+    r = r + "  " + t.unir(colores_disponibles(), ", ")
+    retornar r
+
+# --- Version del modulo (nombre estandar) -----------------------------
+# Todos los modulos exponen su version con el mismo nombre; el
+# compilador lo renombra por modulo para que no colisionen.
+cadena version_modulo():
+    retornar "decoracion 1.1 (letras grandes, cajas, adornos y colores para terminal)"
